@@ -1,0 +1,6 @@
+SampleCode/KEIL/obj/
+SampleCode/KEIL/lst/
+SampleCode/KEIL/build.log
+SampleCode/KEIL/*.uvgui.*
+SampleCode/KEIL/*.bak
+SampleCode/KEIL/JLinkLog.txt
