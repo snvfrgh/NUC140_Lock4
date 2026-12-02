@@ -390,7 +390,8 @@ void Keypad_Task_1ms(void) {
     uint16_t raw;
     if (!_Keypad_ScanMatrixRaw(&raw)) return;   // 掃描作廢：這一拍不推進防彈跳 (不會誤判成放開)
     if (s_int1_as_key && PB15 == 0) {
-        raw |= KEYPAD_KEY_BIT(KEYPAD_KEY_INT1);   // PB.15 當第 10 鍵 (Active-Low，INT1_Init 已設為輸入)
+        // PB.15 當第 10 鍵 (Active-Low，INT1_Init 已設為輸入)
+        raw |= KEYPAD_KEY_BIT(KEYPAD_KEY_INT1);
     }
     Keypad_Task_1ms_WithMask(raw);
 }

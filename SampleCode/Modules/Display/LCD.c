@@ -114,14 +114,17 @@ static void _LCD_StreamAddr(uint8_t page, uint8_t col) {   // Page 0 ~ 7、控�
 static void _LCD_StreamData(uint8_t data) { _LCD_SpiWrite((uint16_t)(LCD_SPI_DATA_FLAG | data)); }
 
 // 設定 SPI3 時脈 (時脈來源 HCLK，於 LCD_Init 設定)
-// ※ StdDriver SPI_Open() 假設有 CNTRL2.BCn 位元 (f = 來源 / (DIVIDER + 1))，但 NUC140VE3CN 無此位元
-//   (實測寫入後讀回仍為 0)，硬體實際為 f = 來源 / ((DIVIDER + 1) * 2)，導致 SPI_Open(1MHz) 實際只有 500kHz。
+// ※ StdDriver SPI_Open() 假設有 CNTRL2.BCn 位元 (f = 來源 / (DIVIDER + 1))，
+//   但 NUC140VE3CN 無此位元 (實測寫入後讀回仍為 0)，
+//   硬體實際為 f = 來源 / ((DIVIDER + 1) * 2)，導致 SPI_Open(1MHz) 實際只有 500kHz。
 //   此處依實際公式重算 DIVIDER，並無條件進位，確保實際時脈不超過目標值。
 static void _LCD_SpiSetClock(uint32_t hz) {
     uint32_t div = (SystemCoreClock + 2 * hz - 1) / (2 * hz);   // ceil(來源 / (2 * hz))
     if (div > 0) div -= 1;
-    if (div > (SPI_DIVIDER_DIVIDER_Msk >> SPI_DIVIDER_DIVIDER_Pos)) div = SPI_DIVIDER_DIVIDER_Msk >> SPI_DIVIDER_DIVIDER_Pos;
-    LCD_SPI->DIVIDER = (LCD_SPI->DIVIDER & ~SPI_DIVIDER_DIVIDER_Msk) | (div << SPI_DIVIDER_DIVIDER_Pos);
+    if (div > (SPI_DIVIDER_DIVIDER_Msk >> SPI_DIVIDER_DIVIDER_Pos))
+        div = SPI_DIVIDER_DIVIDER_Msk >> SPI_DIVIDER_DIVIDER_Pos;
+    LCD_SPI->DIVIDER = (LCD_SPI->DIVIDER & ~SPI_DIVIDER_DIVIDER_Msk) |
+                       (div << SPI_DIVIDER_DIVIDER_Pos);
 }
 
 // SPI3 主控模式 + 控制器初始化 (指令序列與官方 init_LCD() 相同)
@@ -151,7 +154,8 @@ static void _LCD_ClearAll(void) {
 // 將顯存矩形區域 (x0 ~ x1、Page p0 ~ p1) 送到螢幕：每頁一次定址 + 連續寫入
 // 欄位址每寫一筆自動 +1，而畫面 x 與欄位址反向，故由 x1 往 x0 遞減送出
 // 全屏約 1000 筆，傳輸迴圈直接操作暫存器：每筆寫同一個啟動值，省下函式呼叫與 CNTRL 讀改寫
-static void _LCD_FlushRect(const uint8_t *buf, int16_t x0, int16_t x1, int16_t p0, int16_t p1) {
+static void _LCD_FlushRect(const uint8_t *buf,
+                           int16_t x0, int16_t x1, int16_t p0, int16_t p1) {
     int16_t x, page;
     for (page = p0; page <= p1; page++) {
         const uint8_t *src = &buf[x1 + page * LCD_WIDTH];

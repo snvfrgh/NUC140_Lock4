@@ -225,7 +225,7 @@ void LCD_Text_PrintLine(uint8_t line, LCD_Align align, const char *str) {
     if (str == NULL || align > LCD_ALIGN_RIGHT || !_LCD_TextLine(line, &y, &row_h)) return;
     n = strlen(str);
     if (n > max) n = max;
-    _LCD_TextSize((uint16_t)n, &w, &h);                         // n <= 每行字數，w <= LCD_WIDTH
+    _LCD_TextSize((uint16_t)n, &w, &h);     // n <= 每行字數，w <= LCD_WIDTH
     if (align == LCD_ALIGN_CENTER)     x = (LCD_WIDTH - w) / 2;
     else if (align == LCD_ALIGN_RIGHT) x = LCD_WIDTH - w;
     _LCD_TextRow(y, row_h, x, str, (uint16_t)n, LCD_WIDTH, NULL, 0);
