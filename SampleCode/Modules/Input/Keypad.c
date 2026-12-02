@@ -150,7 +150,7 @@ static bool _Keypad_ScanMatrixRaw(uint16_t *out_mask) {
     mask |= _Keypad_ScanLine(&PA4, 4, &released);           // PA4：Key 4 / 5 / 6
     mask |= _Keypad_ScanLine(&PA5, 7, &released);           // PA5：Key 7 / 8 / 9
 
-    // 復位待命低電位輸出 (符合 App_Test_Keypad E005 斷言與中斷陷阱)
+    // 掃描線回到待命的低電位：下次的快速路徑與中斷模式都靠它偵測按鍵
     PA3 = 0; PA4 = 0; PA5 = 0;
     PA0 = 1; PA1 = 1; PA2 = 1;
     if (released) *out_mask = mask;
