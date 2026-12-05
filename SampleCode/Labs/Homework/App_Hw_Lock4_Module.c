@@ -15,7 +15,7 @@
  * 畫面 (LCD 8x16 字型，一行 16 字，共 4 行)：
  *  - 第一行：Lock / Unlock
  *  - 第二行：Password: 後面以 * 顯示已輸入的位數 (最多顯示 7 個 *，一行只放得下)
- *  - 第四行：Bad password! / Access denied!，下一次按鍵時清除
+ *  - 第四行：Bad password! / Access denied!，下一次按數字或 L 時清除 (按 P、8 不清)
  *
  * 狀態與操作：
  *  - 解鎖 (初始)：只收 1~6，最多 4 位，第 5 位起不收；七段右靠顯示已輸入的數字，前面補 0
@@ -97,7 +97,7 @@ static bool On_Lock(void)
     if (!ok) {
         Show_Password();
         LCD_Text_PrintLine(LINE_MESSAGE, LCD_ALIGN_LEFT, msg);
-        return true;                               // 由 main 在下一次按鍵時清除訊息
+        return true;                               // 由 main 在下一次按數字或 L 時清除訊息
     }
 
     // 4. 成功：切換上鎖 / 解鎖，重畫第一、二行
@@ -131,8 +131,8 @@ int main(void)
 
         // 1. 處理按鍵事件
         if (key != KEYPAD_KEY_NONE) {
-            // 上一次的錯誤訊息保留到這次按鍵才清除
-            if (msg_shown) {
+            // 錯誤訊息留到下一次按數字或 L 才清除 (P、8 不清，同示範影片)
+            if (msg_shown && (key <= KEY_DIGIT_MAX || key == KEY_LOCK)) {
                 LCD_Text_PrintLine(LINE_MESSAGE, LCD_ALIGN_LEFT, "");
                 msg_shown = false;
             }
